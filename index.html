@@ -229,8 +229,7 @@ let current = -1;
 monthTexts.forEach((_, i) => {
   const cell = document.createElement('div');
   cell.className = 'cell';
-  cell.innerHTML = `<img src="photo${i+1}.jpg" alt="">
-                    <div class="month">${i+1}月</div>`;
+  cell.innerHTML = '<img src="photo' + (i + 1) + '.jpg">';
   cell.onclick = () => openPhoto(i);
   grid.appendChild(cell);
 });
