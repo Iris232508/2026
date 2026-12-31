@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我们的2026年度报告</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { height:100%; }
+  body {
+    font-family: "PingFang SC","Microsoft YaHei",sans-serif;
+    background: linear-gradient(135deg,#ffdde1,#ee9ca7,#f7c1cf);
+    overflow:hidden;
+    user-select:none;
+  }
+
+  /* ---------- 信封页 ---------- */
+  #page1 { height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:30px; }
+  .envWrap { cursor:pointer; animation: float 3s ease-in-out infinite; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+  .env { position:relative; width:300px; height:200px; filter:drop-shadow(0 12px 24px rgba(200,100,120,.4)); }
+  .envBody { position:absolute; bottom:0; width:100%; height:140px; background:#fff0f3; border:2px solid #f3a8b8; border-radius:0 0 12px 12px; }
+  .envFlap { position:absolute; top:0; left:0; width:100%; height:120px; background:#fbc2cf; border:2px solid #f3a8b8; border-radius:12px 12px 0 0; transform-origin:top; transition:transform .7s ease; z-index:2; }
+  .env.open .envFlap { transform:rotateX(180deg); z-index:0; }
+  .envHeart { position:absolute; top:70px; left:50%; margin-left:-20px; font-size:40px; z-index:1; transition:opacity .5s; }
+  .env.open .envHeart { opacity:0; }
+  .tip { font-size:15px; color:#b04a66; letter-spacing:2px; animation: blink 1.5s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.35} }
+
+  /* ---------- 照片墙页 ---------- */
+  #page2 { height:100%; display:none; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:20px; }
+  .title { color:#a83a55; font-size:20px; letter-spacing:3px; }
+  .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; width:94%; max-width:680px; }
+  .cell { position:relative; aspect-ratio:3/4; border-radius:12px; overflow:hidden; cursor:pointer; background:#ffeef2; box-shadow:0 4px 14px rgba(180,80,100,.3); transition:transform .25s; }
+  .cell:hover { transform:scale(1.05); }
+  .cell img { width:100%; height:100%; object-fit:cover; display:block; }
+  .cell .m { position:absolute; bottom:0; left:0; right:0; background:rgba(255,240,243,.85); color:#b04a66; font-size:12px; text-align:center; padding:4px 0; font-weight:bold; }
+  .cell.done::after { content:"💗"; position:absolute; top:6px; right:8px; font-size:16px; }
+
+  /* ---------- 放大层 ---------- */
+  #mask { position:fixed; inset:0; background:rgba(120,40,60,.55); display:none; align-items:center; justify-content:center; z-index:10; cursor:pointer; }
+  #mask.show { display:flex; }
+  .card { position:relative; width:300px; height:400px; max-height:80vh; transform-style:preserve-3d; transition:transform .8s cubic-bezier(.4,.2,.2,1); }
+  .card.flip { transform:rotateY(180deg); }
+  .face { position:absolute; inset:0; border-radius:16px; backface-visibility:hidden; overflow:hidden; box-shadow:0 16px 40px rgba(60,10,30,.5); }
+  .front img { width:100%; height:100%; object-fit:cover; display:block; }
+  .back { transform:rotateY(180deg); background:linear-gradient(160deg,#fff5f7,#ffe1e8); display:flex; align-items:center; justify-content:center; padding:28px; }
+  .back p { color:#a04a5e; font-size:15px; line-height:1.9; letter-spacing:1px; white-space:pre-wrap; text-align:center; }
+  #maskTip { position:fixed; bottom:36px; left:0; right:0; text-align:center; color:#fff; font-size:14px; letter-spacing:2px; text-shadow:0 2px 8px rgba(0,0,0,.4); animation:blink 1.8s infinite; }
+
+  /* ---------- 信纸页 ---------- */
+  #page3 { height:100%; display:none; align-items:center; justify-content:center; padding:24px; }
+  .paper { width:94%; max-width:560px; max-height:88vh; overflow:auto; background:repeating-linear-gradient(transparent,transparent 36px,#f3c7d2 36px,#f3c7d2 37px),linear-gradient(#fff9fa,#fff0f4); border-radius:14px; padding:48px 36px; box-shadow:0 20px 50px rgba(180,70,100,.35); }
+  .paper p { color:#8a4050; font-size:15px; line-height:37px; letter-spacing:1px; white-space:pre-wrap; }
+</style>
+</head>
+<body>
+
+<div id="page1">
+  <div class="envWrap" id="envClick">
+    <div class="env" id="envBox">
+      <div class="envFlap"></div>
+      <div class="envHeart">💌</div>
+      <div class="envBody"></div>
+    </div>
+  </div>
+  <div class="tip">点击拆开我们的2026年度报告</div>
+</div>
+
+<div id="page2">
+  <div class="title">✨ 我们的 2026 ✨</div>
+  <div class="grid" id="grid"></div>
+  <div class="tip">点一下照片试试吧</div>
+</div>
+
+<div id="mask">
+  <div class="card" id="card">
+    <div class="face front"><img id="bigImg" src=""></div>
+    <div class="face back"><p id="bigText"></p></div>
+  </div>
+</div>
+<div id="maskTip">点击照片可以翻转</div>
+
+<div id="page3">
+  <div class="paper"><p id="letterText"></p></div>
+</div>
+
+<audio id="bgm" src="music.mp3" loop preload="auto"></audio>
+
+<script>
+var texts = [
+  "第一次画了自设的贴贴^w^，时间过得好快，转眼间就到了该画第二张的时间了。",
+  "说起来，这还是和你过的第一个新年。我感觉我的画技也进步了，今年想送给你更好看的。",
+  "普普通通的日子里，收到你的消息，总能获得一份惊喜。",
+  "第一次见到你的样子。记得那时候我很开心，我想，我们一定能一起走过很多时光吧。",
+  "这个当时好像没有告诉你哈哈，我在网上刷到说跟闺蜜的聊天记录都能凑齐十二生肖了，于是我也来搜了搜，虽然没有凑齐，但已经有七个了。而且当我写下这行字的时候，已经又多了四个，就只差虎没有了。",
+  "高考假，我们在蛋仔拍了很多照片。距离我们的高考还有524天，时间过得好快呀，有几分憧憬，有几分紧张。有时候希望日子停留在17岁的青春岁月，有时候又期待，高考结束后，我们会走向怎样的远方。",
+  "是你的生日月呀。*感谢你的出现，过去的往事就如烟*(🌝)\n悄悄告诉你，我对明年送你什么礼物已经有想法了*^ ^*",
+  "是云云的诞生月hh，虽然关于她的故事，有想法了但我还没写出来(•ᯅ•)。不过和你一起养一个 oc，真的很幸福呢。",
+  "我们计划着不到一个月后的出行。抱着给你带个见面礼的想法，自印了这些拍立得。一直期待着，期待着我们的第一次见面。",
+  "这大概是2026年最幸福的一段时光了，见到你真的是一件很开心很开心的事(已经没有形容词可以形容了)。第一次拆礼物，那种惊喜和喜悦，我想我应该一辈子都不会忘记的。真的超级幸福超级开心。以后也想送你很多礼物，也想和你多见几面。",
+  "有时候也想，如果我们是同学的话，每天都能见到你的话。\n但哪怕只是如果，也已经特别幸福了呢。",
+  "第二个落雪的冬天。你和雪有一个共同点，都是天赐的礼物。\n有你的冬天，天天开心。"
+];
+var months = ["一月","二月","三月","四月","五月","六月","七月","八月","九月","十月","十一月","十二月"];
+var letter = "最后，我们将要走向2027年了。不知道未来会发生什么，愉快的，难过的，激动的，紧张的，那些时而甜蜜时而苦涩的情绪，我都希望能和你一起共度。想和你一起走向更远的将来，创造很多美好的回忆。\n小纪同学，元旦快乐！祝你在新的一年里，平安喜乐，万事胜意，有这么一句话，常常是在刚认识的时候，与对方客套寒暄时说出来，但现在我想把这句话用于这封信的结尾——\u201c很高兴认识你。\u201d";
+
+var grid = document.getElementById('grid');
+var mask = document.getElementById('mask');
+var card = document.getElementById('card');
+var bigImg = document.getElementById('bigImg');
+var bigText = document.getElementById('bigText');
+var bgm = document.getElementById('bgm');
+var done = 0;
+var now = -1;
+
+var i;
+for (i = 0; i < 12; i++) {
+  var cell = document.createElement('div');
+  cell.className = 'cell';
+  cell.setAttribute('data-i', i);
+  var img = document.createElement('img');
+  img.src = 'photo' + (i + 1) + '.jpg';
+  var m = document.createElement('div');
+  m.className = 'm';
+  m.textContent = months[i];
+  cell.appendChild(img);
+  cell.appendChild(m);
+  cell.addEventListener('click', openPhoto);
+  grid.appendChild(cell);
+}
+
+function openPhoto(e) {
+  var i = parseInt(e.currentTarget.getAttribute('data-i'));
+  now = i;
+  bigImg.src = 'photo' + (i + 1) + '.jpg';
+  bigText.textContent = texts[i];
+  card.className = 'card';
+  document.getElementById('maskTip').textContent = '点击照片可以翻转';
+  mask.className = 'show';
+}
+
+mask.addEventListener('click', function () {
+  if (card.className.indexOf('flip') < 0) {
+    card.className = 'card flip';
+    document.getElementById('maskTip').textContent = '再点一下关闭';
+    if (now >= 0 && grid.children[now].className.indexOf('done') < 0) {
+      grid.children[now].className = 'cell done';
+      done = done + 1;
+      if (done === 12) setTimeout(goLetter, 1200);
+    }
+  } else {
+    mask.className = '';
+  }
+});
+
+document.getElementById('envClick').addEventListener('click', function () {
+  document.getElementById('envBox').className = 'env open';
+  bgm.play();
+  setTimeout(function () {
+    document.getElementById('page1').style.display = 'none';
+    document.getElementById('page2').style.display = 'flex';
+  }, 900);
+});
+
+function goLetter() {
+  document.getElementById('page2').style.display = 'none';
+  document.getElementById('mask').style.display = 'none';
+  document.getElementById('maskTip').style.display = 'none';
+  document.getElementById('page3').style.display = 'flex';
+  var el = document.getElementById('letterText');
+  var n = 0;
+  var timer = setInterval(function () {
+    el.textContent = el.textContent + letter.charAt(n);
+    n = n + 1;
+    if (n >= letter.length) clearInterval(timer);
+  }, 90);
+}
+</script>
+</body>
+</html>
